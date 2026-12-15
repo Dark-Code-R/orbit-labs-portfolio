@@ -33,7 +33,7 @@
   border-radius: 16px;
   overscroll-behavior: contain;
 }
-.dialog::backdrop { background: rgb(10 20 18 / .8); }
+.dialog::backdrop { background: color-mix(in srgb, var(--ink) 80%, transparent); }
 .layout { position: relative; display: flex; align-items: center; }
 .close { position: absolute; z-index: 1; top: 10px; right: 10px; border: 1px solid var(--dark-line); }
 .close:hover { background: var(--dark-raised); }

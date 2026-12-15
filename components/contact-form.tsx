@@ -61,7 +61,7 @@ export function ContactForm() {
             placeholder="Por ejemplo, quiero que mis clientes reserven una mesa y paguen por QR."
             aria-describedby="contact-hint" />
         </label>
-        <details className="quote-options">
+        <details className="quote-options" open>
           <summary>{selected.length ? "Servicios elegidos (" + selected.length + ")" : "Añadir servicios"} <Plus size={16} aria-hidden="true" /></summary>
           <fieldset className="quote-goals">
             <legend>¿Qué te gustaría hacer?</legend>

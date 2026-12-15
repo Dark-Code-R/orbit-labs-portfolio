@@ -21,7 +21,7 @@
 .filters button:hover, .previewOptions button:hover { color: var(--ink); }
 .filters button[aria-pressed="true"], .previewOptions button[aria-pressed="true"] {
   color: var(--ink);
-  border-color: var(--orange);
+  border-color: var(--violet);
 }
 .previewOptions { margin-bottom: 12px; flex-wrap: wrap; }
 .previewOptions button { font-size: 13px; }
@@ -153,7 +153,7 @@
   font-weight: 650;
   color: var(--ink);
 }
-.cardQuote svg { color: var(--orange-dark); }
+.cardQuote svg { color: var(--violet); }
 .cardQuote:hover { text-decoration: underline; text-underline-offset: 4px; }
 .category { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; color: var(--muted); font: 12px/1.5 var(--mono); }
 .demo { padding: 2px 8px; border-radius: 4px; background: var(--surface); color: var(--muted); font-size: 11px; }
@@ -170,7 +170,7 @@
   font-size: 12px;
 }
 .capabilities li { display: inline-flex; align-items: baseline; gap: 6px; }
-.capabilities li::before { content: "·"; color: var(--orange-dark); }
+.capabilities li::before { content: "·"; color: var(--violet); }
 
 .dialog {
   width: min(1080px, calc(100% - 48px));
@@ -289,7 +289,7 @@
 }
 .thumbnails button:focus-visible { outline-offset: 1px; }
 .thumbnails button:hover, .thumbnails .activeThumbnail { opacity: 1; }
-.thumbnails .activeThumbnail { border-color: var(--orange-dark); }
+.thumbnails .activeThumbnail { border-color: var(--violet); }
 .thumbnailImage { object-fit: contain; }
 .dialogFooter {
   display: flex;

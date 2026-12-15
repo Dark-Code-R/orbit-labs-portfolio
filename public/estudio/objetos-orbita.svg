@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 100" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="pearl" x1=".2" x2=".68" y2="1">
+      <stop stop-color="#fff"/><stop offset=".42" stop-color="#f0f5ff"/><stop offset=".84" stop-color="#a5acfb"/><stop offset="1" stop-color="#7067c6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1=".3" x2=".55" y2="1">
+      <stop stop-color="#fff49b"/><stop offset=".26" stop-color="#ffcf3d"/><stop offset=".76" stop-color="#ff8c21"/><stop offset="1" stop-color="#f95723"/>
+    </linearGradient>
+    <linearGradient id="purple" x2=".6" y2="1">
+      <stop stop-color="#ffc1ff"/><stop offset=".27" stop-color="#b88aff"/><stop offset=".75" stop-color="#7753ff"/><stop offset="1" stop-color="#4732bf"/>
+    </linearGradient>
+    <linearGradient id="aqua" x2=".4" y2="1">
+      <stop stop-color="#ebfffa"/><stop offset=".25" stop-color="#76ffde"/><stop offset=".8" stop-color="#19ddc7"/><stop offset="1" stop-color="#0687ba"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".5" y2="1">
+      <stop stop-color="#6566ab"/><stop offset=".3" stop-color="#28255c"/><stop offset=".9" stop-color="#0b0931"/><stop offset="1" stop-color="#3b3393"/>
+    </linearGradient>
+    <radialGradient id="orange" cx=".3" cy=".22" r=".8">
+      <stop stop-color="#fff8cc"/><stop offset=".3" stop-color="#ffcb50"/><stop offset="1" stop-color="#ff4b1d"/>
+    </radialGradient>
+  </defs>
+  <!-- Store -->
+  <g transform="rotate(-10 50 50)">
+    <path d="M35 35V24a16 16 0 0 1 32 0v11" stroke="#f16520" stroke-width="9"/>
+    <path d="M35 35V24a16 16 0 0 1 32 0v11" stroke="#ffde81" stroke-width="5"/>
+    <path d="M51 29h23q6 0 7 7l8 42q2 10-8 10l-24 3Z" fill="#e55925"/>
+    <path d="m71 36 7 38 9 10-16 6Z" fill="#ac311c"/>
+    <path d="M11 78 17 36q1-7 8-7h38q7 0 8 7l6 42q2 12-10 12H22Q9 90 11 78Z" fill="url(#gold)" stroke="#ffb237" stroke-width="2"/>
+    <path d="m19 58 3-19q0-5 6-5h28" stroke="#fff6c6" stroke-width="3"/>
+    <path d="M30 43c0 23 28 23 28 0" stroke="#cc4825" stroke-width="7"/>
+    <path d="M30 41c0 23 28 23 28 0" stroke="white" stroke-width="5"/>
+    <path d="M32 83h26" stroke="#ffb240" stroke-width="3"/>
+  </g>
+  <!-- Assistant -->
+  <g transform="translate(100) rotate(9 50 50)">
+    <path d="M50 36V14" stroke="#e2ddff" stroke-width="5"/>
+    <circle cx="50" cy="13" r="8" fill="url(#orange)"/>
+    <rect x="4" y="41" width="92" height="29" rx="12" fill="url(#purple)"/>
+    <rect x="12" y="25" width="76" height="60" rx="26" fill="url(#pearl)" stroke="#c3ceff" stroke-width="2"/>
+    <path d="M24 37q6-8 18-8h16" stroke="white" stroke-width="4"/>
+    <rect x="20" y="36" width="60" height="38" rx="17" fill="url(#glass)" stroke="#777acc" stroke-width="2"/>
+    <path d="M30 45q4-4 13-4" stroke="#7d7bd5" stroke-width="3"/>
+    <path d="M36 53v6m28-6v6" stroke="#50ffef" stroke-width="7"/>
+    <path d="M45 61q5 6 10 0" stroke="#5bfce5" stroke-width="3"/>
+    <path d="M33 81q14 5 30 1" stroke="#efffff" stroke-width="2"/>
+  </g>
+  <!-- Mobile app -->
+  <g transform="translate(200) rotate(13 50 50)">
+    <rect x="20" y="5" width="58" height="91" rx="14" fill="#423195" stroke="#aa91ff" stroke-width="2"/>
+    <rect x="17" y="4" width="56" height="90" rx="13" fill="url(#pearl)"/>
+    <rect x="21" y="8" width="48" height="81" rx="10" fill="url(#purple)"/>
+    <rect x="35" y="10" width="20" height="5" rx="2.5" fill="#251953"/>
+    <path d="M30 26h17M30 34h28M37 84h15" stroke="white" stroke-width="3"/>
+    <rect x="28" y="44" width="34" height="26" rx="5" fill="#f0dcff" opacity=".54"/>
+    <circle cx="69" cy="61" r="21" fill="url(#aqua)" stroke="#adffe2" stroke-width="2"/>
+    <path d="m60 61 6 6 12-13" stroke="#054369" stroke-width="5"/>
+  </g>
+  <!-- Automation -->
+  <g transform="translate(300) rotate(8 50 50)">
+    <path d="M60 9h9l-7 29h18q9 0 4 10L49 93q-9 10-16 0l4-30H21q-8 0-5-9l28-40Z" fill="#e75a14"/>
+    <path d="M50 7h13q6 0 3 7L54 36h22q8 0 3 7L39 91q-7 8-5-4l8-30H19q-7 0-4-7L41 12q3-5 9-5Z" fill="url(#gold)" stroke="#ffd85b" stroke-width="2"/>
+    <path d="M25 46 46 15q2-3 7-3h6M54 41h17" stroke="#fffbc3" stroke-width="4"/>
+    <path d="m61 53-19 24 5-23Z" fill="#ffda47"/>
+  </g>
+  <!-- Management -->
+  <g transform="translate(400) rotate(-8 50 50)">
+    <path d="M41 69h18v13l13 3v5H28v-5l13-3Z" fill="url(#pearl)"/>
+    <rect x="5" y="15" width="90" height="60" rx="10" fill="url(#pearl)"/>
+    <rect x="10" y="20" width="80" height="48" rx="7" fill="url(#glass)"/>
+    <rect x="18" y="44" width="10" height="17" rx="2" fill="url(#purple)"/>
+    <rect x="34" y="37" width="10" height="24" rx="2" fill="url(#gold)"/>
+    <rect x="50" y="29" width="10" height="32" rx="2" fill="url(#aqua)"/>
+    <path d="M68 43h13m-13 8h9m-9 8h13" stroke="#c4c8ff" stroke-width="3"/>
+    <path d="M30 86h38" stroke="#ecf3ff" stroke-width="3"/>
+  </g>
+  <!-- Bespoke builds -->
+  <g transform="translate(500) rotate(12 50 50)">
+    <path d="M30 25q13-29 24-9t23-5" stroke="#a599ff" stroke-width="5"/>
+    <path id="pad" d="M10 47Q14 19 33 23q17 4 34 0 20-4 23 24l5 27q2 19-13 14L65 71H35L18 88Q2 93 5 74Z" fill="#4c21a5"/>
+    <path d="M10 43Q14 15 33 19q17 4 34 0 20-4 23 24l5 26q2 19-13 14L65 66H35L18 83Q2 88 5 69Z" fill="url(#purple)" stroke="#bdb4ff" stroke-width="2"/>
+    <path d="M18 34q5-13 19-9" stroke="#f9edff" stroke-width="4"/>
+    <path d="M20 45h20m-10-10v20" stroke="#272154" stroke-width="8"/>
+    <circle cx="70" cy="35" r="5.2" fill="url(#gold)"/>
+    <circle cx="80" cy="45" r="5.2" fill="url(#aqua)"/>
+    <circle cx="60" cy="45" r="5.2" fill="#ff9dc2"/>
+    <circle cx="70" cy="55" r="5.2" fill="#fff"/>
+    <path d="M46 57h8" stroke="#d4acff" stroke-width="3"/>
+  </g>
+</svg>

@@ -6,13 +6,13 @@ export function OrbiIllustration() {
     <svg className={styles.art} viewBox="0 0 128 124" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <defs>
         <linearGradient id="orbi-suit" x2=".3" y2="1">
-          <stop stopColor="#fffdf4" /><stop offset=".66" stopColor="#f2ead4" /><stop offset="1" stopColor="#a8b6a9" />
+          <stop stopColor="#fff" /><stop offset=".66" stopColor="#ece9ff" /><stop offset="1" stopColor="#a29cca" />
         </linearGradient>
         <radialGradient id="orbi-fur" cx=".36" cy=".24" r=".8">
-          <stop stopColor="#3c514e" /><stop offset=".6" stopColor="#203431" /><stop offset="1" stopColor="#112221" />
+          <stop stopColor="#4e4874" /><stop offset=".6" stopColor="#272344" /><stop offset="1" stopColor="#14132e" />
         </radialGradient>
         <linearGradient id="orbi-glass" x2=".68" y2="1">
-          <stop stopColor="#f8fffa"/><stop offset=".5" stopColor="#c3dfd5"/><stop offset="1" stopColor="#668980"/>
+          <stop stopColor="#fcfbff"/><stop offset=".5" stopColor="#d6ceff"/><stop offset="1" stopColor="#8072bb"/>
         </linearGradient>
         <linearGradient id="orbi-orange" x2=".2" y2="1">
           <stop stopColor="#ffa061"/><stop offset=".58" stopColor="#f36a40"/><stop offset="1" stopColor="#d44c24"/>
@@ -20,17 +20,17 @@ export function OrbiIllustration() {
       </defs>
 
       <g className={styles.cat}>
-        <g className={styles.tail} stroke="#172b29">
+        <g className={styles.tail} stroke="var(--ink)">
           <path d="M55 107Q26 121 18 100T8 89" strokeWidth="12" />
           <path d="M17 99Q13 85 8 89" stroke="#f06b46" strokeWidth="8" />
-          <path d="M15 105l7-4m-1 10 6-6" stroke="#58716b" strokeWidth="3" />
+          <path d="M15 105l7-4m-1 10 6-6" stroke="#7972a2" strokeWidth="3" />
         </g>
-        <g className={styles.thruster}>
+        <g className={styles.thruster} data-thruster="">
           <path d="M36 106Q31 121 40 140Q51 120 47 106Z" fill="#f06b46" />
           <path d="M39 107Q36 118 41 129Q47 115 44 107Z" fill="#fff1bd" />
           <path d="M31 119l-2 6m18 7-1 4" stroke="#ff965e" strokeWidth="2.8" />
         </g>
-        <g stroke="#142a28" strokeWidth="3" fill="url(#orbi-suit)">
+        <g stroke="var(--ink)" strokeWidth="3" fill="url(#orbi-suit)">
           <g className={styles.leftBoot}>
             <path d="M48 101q-5 8-5 15 0 6 10 6t11-5l1-14z" />
             <path d="M44 117q6 3 18 1" />
@@ -62,7 +62,7 @@ export function OrbiIllustration() {
               <g className={styles.face}>
                 <path d="M30 48Q25 26 30 20q4-4 23 8 13-4 25 0 17-13 21-10 5 4 2 29 8 13-3 25-10 11-32 11-27 0-35-12-7-10-1-23Z" fill="url(#orbi-fur)" />
                 <path d="m34 27 11 7-10 6zm61-2-10 8 10 6z" fill="#f58c6a" stroke="none" />
-                <g fill="none" stroke="#56736b" strokeWidth="2.5">
+                <g fill="none" stroke="#7972a2" strokeWidth="2.5">
                   <path d="m59 31 1 4m6-5v6m7-5-1 4" />
                 </g>
                 <g className={styles.eyes} stroke="none">

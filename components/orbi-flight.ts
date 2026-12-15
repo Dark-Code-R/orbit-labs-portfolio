@@ -4,31 +4,34 @@ type Spot = Point & { size: number };
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 const ratio = 124 / 128;
 
-// Find the nearest pocket of empty space on this side once a scroll slows down.
-// Include the full arc of the idle animation in the clearance around each item.
-function clearAltitude(pet: HTMLElement, x: number, preferred: number, size: number, top: number, bottom: number) {
-  if (bottom < top) return null;
-  const radius = size * .67;
-  const padding = size * .76;
-  const blocked: [number, number][] = [];
+// Read the visible obstacles once per landing, then try candidate spots in memory.
+function landingAreas(pet: HTMLElement, height: number) {
+  const areas: DOMRect[] = [];
   const range = document.createRange();
   const obstacles = document.querySelectorAll<HTMLElement>(
-    "main :is(h1,h2,h3,p,a,button,summary,form,[role=status],.kicker,.marquee), footer, .whatsapp-float",
+    "main :is(h1,h2,h3,p,a,button,summary,form,.contact-form,[role=status],.kicker,.marquee), footer, .whatsapp-float",
   );
   for (const el of obstacles) {
     if (el === pet) continue;
     const box = el.getBoundingClientRect();
-    if (!box.width || box.left > x + radius || box.right < x - radius ||
-        box.top > bottom + padding || box.bottom < top - padding) continue;
+    if (!box.width || box.top > height || box.bottom < 0) continue;
     // A heading can span the whole row even when the last words end halfway across.
     if (el.matches("h1,h2,h3,p")) {
       range.selectNodeContents(el);
-      for (const line of range.getClientRects()) {
-        if (line.left < x + radius && line.right > x - radius) blocked.push([line.top - padding, line.bottom + padding]);
-      }
-    } else blocked.push([box.top - padding, box.bottom + padding]);
+      areas.push(...range.getClientRects());
+    } else areas.push(box);
   }
+  return areas;
+}
 
+function clearAltitude(areas: DOMRect[], x: number, preferred: number, size: number, top: number, bottom: number) {
+  if (bottom < top) return null;
+  const radius = size * .67;
+  const padding = size * .76;
+  const blocked: [number, number][] = [];
+  for (const box of areas) {
+    if (box.left < x + radius && box.right > x - radius) blocked.push([box.top - padding, box.bottom + padding]);
+  }
   let closest: number | null = null;
   let start = top;
   blocked.sort((a, b) => a[0] - b[0]);
@@ -54,6 +57,9 @@ export function createFlight(
   const band = document.querySelector<HTMLElement>(".marquee")!;
   const layout = rail.closest<HTMLElement>(".hero-layout")!;
   const header = document.querySelector<HTMLElement>(".site-header")!;
+  const art = button.querySelector("svg")!;
+  const jet = art.querySelector<SVGGElement>("[data-thruster]")!;
+  const touch = window.matchMedia("(pointer: coarse)");
   let frame = 0;
   let lastTime = 0;
   let lastScroll = window.scrollY;
@@ -69,22 +75,28 @@ export function createFlight(
   let lastPush = -Infinity;
   let lastRoll = -Infinity;
   let roll: Animation | undefined;
+  let tilt = 0;
   let dirty = false;
   let viewport = measure();
 
   function measure() {
     const home = rail.getBoundingClientRect();
-    const strip = band.getBoundingClientRect();
-    const gutter = layout.getBoundingClientRect().left;
-    const width = strip.right;
+    const hero = layout.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
     const height = window.innerHeight;
     const headerHeight = header.offsetHeight;
     const homeSize = home.height / ratio;
-    const fly = height > headerHeight + 140 && window.scrollY > Math.min(90, (home.top + window.scrollY) * .24);
+    const scroll = window.scrollY;
     return {
-      home, strip, width, height, headerHeight, gutter, homeSize, fly,
+      home, width, height, headerHeight, gutter: hero.left, homeSize,
+      homeTop: home.top + scroll, stripTop: hero.bottom + scroll, stripHeight: band.offsetHeight,
+      mobile: width <= 760 || touch.matches,
       toggle: band.querySelector("button")?.offsetWidth ?? 0,
     };
+  }
+
+  function placeHome() {
+    button.style.translate = viewport.home.width * getPosition() + "px 0";
   }
 
   function paint(bank: number) {
@@ -97,7 +109,8 @@ export function createFlight(
     const top = clamp(point.y - half * ratio, headerHeight, height - size);
     button.style.translate = left + "px " + top + "px";
     button.style.scale = String(size / homeSize);
-    button.style.setProperty("--bank", bank.toFixed(1) + "deg");
+    tilt = bank;
+    art.style.transform = `rotate(${bank.toFixed(1)}deg) scaleX(var(--facing, 1))`;
   }
 
   function landAtHome() {
@@ -108,10 +121,11 @@ export function createFlight(
     delete band.dataset.orbi;
     delete button.dataset.docked;
     delete button.dataset.flight;
-    button.style.removeProperty("translate");
+    placeHome();
     button.style.removeProperty("scale");
-    button.style.removeProperty("--bank");
-    button.style.removeProperty("--thrust");
+    tilt = 0;
+    art.style.removeProperty("transform");
+    jet.style.removeProperty("--thrust");
   }
 
   function bounds(): Bounds {
@@ -125,9 +139,10 @@ export function createFlight(
     const bottom = box.bottom - size * .24;
     let closest: Spot | null = null;
     let distance = Infinity;
+    const areas = landingAreas(button, viewport.height);
     for (const offset of [0, -1, 1, -2, 2]) {
       const x = clamp(p.x + offset * size, box.left, box.right);
-      const candidate = clearAltitude(button, x, p.y, size, top, bottom);
+      const candidate = clearAltitude(areas, x, p.y, size, top, bottom);
       if (!candidate) continue;
       const d = Math.hypot(candidate.x - p.x, candidate.y - p.y);
       if (d < distance) {
@@ -142,8 +157,9 @@ export function createFlight(
   function floatFree(body: OrbiDrift, dt: number) {
     const box = bounds();
     if (body.slowing) body.destination = nearby(body.point, box);
-    const settled = body.step(dt, box);
-    if (settled && body.destination) {
+    const steps = Math.ceil(dt * 60);
+    for (let i = 0; i < steps; i++) body.step(dt / steps, box);
+    if (body.settled && body.destination) {
       Object.assign(body.point, body.destination);
       button.dataset.flight = "rest";
       paint(0);
@@ -156,25 +172,30 @@ export function createFlight(
   function update(now: number) {
     frame = 0;
     if ((held && !drift?.held) || document.hidden) return;
-    if (motion.matches && !held && (!drift || window.scrollY !== lastScroll)) {
-      if (point) landAtHome();
-      lastScroll = window.scrollY;
-      return;
-    }
     if (dirty) {
       viewport = measure();
       if (drift) drift.destination = null;
-      scanPending = viewport.fly;
+      if (!point) placeHome();
       dirty = false;
     }
-    const { width, height, headerHeight, home, strip, homeSize, gutter, fly } = viewport;
-    const delta = window.scrollY - lastScroll;
-    lastScroll = window.scrollY;
+    const { width, height, headerHeight, home, homeTop, stripHeight, homeSize, gutter, mobile } = viewport;
+    const scroll = window.scrollY;
+    const delta = scroll - lastScroll;
+    lastScroll = scroll;
+    if (motion.matches && !held && (!drift || delta)) {
+      if (point) landAtHome();
+      return;
+    }
+    const fly = height > headerHeight + 140 && scroll > Math.min(90, homeTop * .24);
+    const stripTop = Math.max(headerHeight, viewport.stripTop - scroll);
+    if (!fly) scanPending = false;
     if (!fly && !point) return;
 
     const homeX = home.left + home.width * getPosition() + homeSize / 2;
-    const homeY = home.top + home.height / 2;
-    const dt = clamp((now - lastTime) / 1000, .001, 1 / 30);
+    const homeY = homeTop - scroll + home.height / 2;
+    // Keep up on slower screens, splitting delayed frames into stable physics steps.
+    const elapsed = clamp((now - lastTime) / 1000, .001, .08);
+    const dt = elapsed * (mobile ? 1.22 : 1);
     lastTime = now;
     if (drift) {
       if (motion.matches) {
@@ -182,7 +203,7 @@ export function createFlight(
         if (!held) button.dataset.flight = "rest";
         return;
       }
-      if (held || !delta || !fly) return floatFree(drift, dt);
+      if (held || !delta || !fly) return floatFree(drift, held ? elapsed : dt);
       // Resume the scroll path from the actual landing side.
       side = drift.point.x < width / 2 ? "left" : "right";
       drift = null;
@@ -193,7 +214,7 @@ export function createFlight(
     const cruiseSize = clamp(width * .055, 57, 79);
     const inset = clamp(gutter / 2, cruiseSize / 2 + 10, 104);
     const edgeX = right ? width - inset : inset;
-    const top = headerHeight + strip.height + cruiseSize * .8;
+    const top = headerHeight + stripHeight + cruiseSize * .8;
     const bottom = height - cruiseSize * .8 - (right && width > 1150 ? 92 : 6);
     const altitude = top + (bottom - top) * (.5 + .24 * Math.sin(lastScroll / height * 2.4 - .8));
 
@@ -207,12 +228,13 @@ export function createFlight(
     // after the gesture so small trackpad deltas don't make the target jump.
     if (!fly || boost >= .32) spot = undefined;
     if (scanPending && now - lastPush > 90 && boost < .32) {
-      spot = clearAltitude(button, edgeX, altitude, cruiseSize, top, bottom)
-        ?? clearAltitude(button, edgeX + inward * cruiseSize, altitude, cruiseSize, top, bottom)
-        ?? clearAltitude(button, right ? width - 33 : 33, altitude, 49, top, bottom);
+      const areas = landingAreas(button, height);
+      spot = clearAltitude(areas, edgeX, altitude, cruiseSize, top, bottom)
+        ?? clearAltitude(areas, edgeX + inward * cruiseSize, altitude, cruiseSize, top, bottom)
+        ?? clearAltitude(areas, right ? width - 33 : 33, altitude, 49, top, bottom);
       scanPending = false;
     }
-    const dock = fly && spot === null && strip.top < height - strip.height;
+    const dock = fly && spot === null && stripTop < height - stripHeight;
     const goalSize = !fly ? homeSize : dock ? 44 : spot?.size ?? cruiseSize;
     const arc = Math.min(width * .24, 212) * boost ** 1.5;
     let x = (spot?.x ?? edgeX) + inward * arc;
@@ -223,7 +245,7 @@ export function createFlight(
     } else if (dock) {
       // Only use the ticker when the entire edge is occupied by controls or text.
       x = (right ? width - viewport.toggle - 28 : 28) + inward * arc;
-      y = strip.top + strip.height / 2 + Math.abs(impulse);
+      y = stripTop + stripHeight / 2 + Math.abs(impulse);
     }
     if (dock && band.dataset.orbi !== side) {
       band.dataset.orbi = side;
@@ -244,15 +266,19 @@ export function createFlight(
     // One playful roll on a strong flick, never on every wheel tick.
     if (fly && boost > .89 && delta && now - lastRoll > 6500) {
       lastRoll = now;
-      roll = button.querySelector("svg")?.animate(
+      roll = art.animate(
         [{ rotate: "0deg" }, { rotate: (Math.sign(delta) * inward * 360) + "deg" }],
-        { duration: 1050, easing: "cubic-bezier(.42,0,.18,1)" },
+        { duration: mobile ? 820 : 1050, easing: "cubic-bezier(.42,0,.18,1)" },
       );
     }
-    vx = (vx + (x - point.x) * 104 * dt) * Math.exp(-12 * dt);
-    vy = (vy + (y - point.y) * 84 * dt) * Math.exp(-10 * dt);
-    point.x += vx * dt;
-    point.y += vy * dt;
+    const steps = Math.ceil(dt * 60);
+    const step = dt / steps;
+    for (let i = 0; i < steps; i++) {
+      vx = (vx + (x - point.x) * 104 * step) * Math.exp(-12 * step);
+      vy = (vy + (y - point.y) * 84 * step) * Math.exp(-10 * step);
+      point.x += vx * step;
+      point.y += vy * step;
+    }
     size += (goalSize - size) * (1 - Math.exp(-12 * dt));
     const settled = !scanPending && Math.abs(impulse) < 1.25 && Math.hypot(x - point.x, y - point.y) < 1
       && Math.hypot(vx, vy) < 5 && Math.abs(goalSize - size) < .25;
@@ -269,23 +295,31 @@ export function createFlight(
     const catchable = fly && spot !== undefined && speed < 52 && Math.hypot(x - point.x, y - point.y) < 9;
     const phase = catchable ? "rest" : "moving";
     if (button.dataset.flight !== phase) button.dataset.flight = phase;
-    button.style.setProperty("--thrust", String(Math.min(1, speed / 250)));
+    jet.style.setProperty("--thrust", String(Math.min(1, speed / 250)));
     paint(clamp(vx * .026 + inward * (impulse * .11 - vy * .025), -33, 33));
     frame = requestAnimationFrame(update);
   }
 
-  function refresh() {
-    dirty = true;
+  function schedule() {
+    scanPending = true;
     if (!frame && !held) {
       lastTime = performance.now() - 16;
       frame = requestAnimationFrame(update);
     }
   }
 
+  function refresh() {
+    dirty = true;
+    schedule();
+  }
+
   const resize = new ResizeObserver(refresh);
   resize.observe(layout);
+  resize.observe(rail);
+  resize.observe(band);
+  resize.observe(header);
   resize.observe(document.body);
-  window.addEventListener("scroll", refresh, { passive: true });
+  window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", refresh);
   document.addEventListener("visibilitychange", refresh);
   motion.addEventListener("change", refresh);
@@ -293,11 +327,12 @@ export function createFlight(
 
   return {
     get away() { return point !== null; },
+    placeHome,
     grab(time: number) {
       held = true;
       button.dataset.grabbed = "";
       // The illustration may be mid-bob, offset from its resting coordinates.
-      const rect = button.querySelector("svg")!.getBoundingClientRect();
+      const rect = art.getBoundingClientRect();
       grabbedAt = {
         x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
         size: button.getBoundingClientRect().width, time,
@@ -312,8 +347,8 @@ export function createFlight(
       if (!drift?.held) {
         viewport = measure();
         size = grabbedAt.size;
-        drift = new OrbiDrift(grabbedAt, grabbedAt.time);
-        drift.angle = parseFloat(button.style.getPropertyValue("--bank")) || 0;
+        drift = new OrbiDrift(grabbedAt, grabbedAt.time, viewport.mobile);
+        drift.angle = tilt;
         point = drift.point;
         delete band.dataset.orbi;
         delete button.dataset.docked;
@@ -340,7 +375,7 @@ export function createFlight(
     dispose() {
       cancelAnimationFrame(frame);
       resize.disconnect();
-      window.removeEventListener("scroll", refresh);
+      window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", refresh);
       document.removeEventListener("visibilitychange", refresh);
       motion.removeEventListener("change", refresh);

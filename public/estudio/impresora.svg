@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 258" fill="none">
+  <defs>
+    <linearGradient id="axle" x2="0" y2="1">
+      <stop stop-color="#65548d"/><stop offset=".19" stop-color="#322350"/>
+      <stop offset=".47" stop-color="#18122e"/><stop offset="1" stop-color="#0c0a22"/>
+    </linearGradient>
+    <linearGradient id="roll" x2="0" y2="1">
+      <stop stop-color="#fff1b4"/><stop offset=".07" stop-color="#ffda62"/>
+      <stop offset=".26" stop-color="#ffb025"/><stop offset=".51" stop-color="#ffd659"/>
+      <stop offset=".74" stop-color="#ffa11c"/><stop offset="1" stop-color="#a84000"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#ff8230"/><stop offset=".023" stop-color="#fff6af"/>
+      <stop offset=".11" stop-color="#ffe795" stop-opacity=".1"/>
+      <stop offset=".84" stop-color="#ffecbc" stop-opacity="0"/>
+      <stop offset=".97" stop-color="#fe8f0d" stop-opacity=".65"/><stop offset="1" stop-color="#ffdc7e"/>
+    </linearGradient>
+    <pattern id="ribs" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#763910" stroke-opacity=".16"/>
+      <path d="M2 0v5" stroke="#fff6bf" stroke-opacity=".38"/>
+    </pattern>
+    <linearGradient id="top" x2="0" y2="1">
+      <stop stop-color="#e8cdff"/><stop offset=".1" stop-color="#c194ff"/>
+      <stop offset=".48" stop-color="#9c64ff"/><stop offset="1" stop-color="#6632da"/>
+    </linearGradient>
+    <linearGradient id="chassis">
+      <stop stop-color="#46178e"/><stop offset=".035" stop-color="#8450ee"/>
+      <stop offset=".085" stop-color="#3c1188"/><stop offset=".55" stop-color="#2a116f"/>
+      <stop offset=".92" stop-color="#34107c"/><stop offset=".979" stop-color="#5726bb"/><stop offset="1" stop-color="#260f55"/>
+    </linearGradient>
+    <linearGradient id="body" x1=".2" x2=".33" y2="1">
+      <stop stop-color="#cbadff"/><stop offset=".04" stop-color="#a373ff"/>
+      <stop offset=".18" stop-color="#8850fa"/><stop offset=".7" stop-color="#7134ec"/>
+      <stop offset=".94" stop-color="#5421c6"/><stop offset="1" stop-color="#391297"/>
+    </linearGradient>
+    <linearGradient id="reflection">
+      <stop stop-color="#4221c2"/><stop offset=".012" stop-color="#c6a8ff" stop-opacity=".66"/>
+      <stop offset=".05" stop-color="#bc8cff" stop-opacity=".2"/>
+      <stop offset=".2" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".55" stop-color="#5a13d6" stop-opacity="0"/>
+      <stop offset=".93" stop-color="#321295" stop-opacity=".3"/>
+      <stop offset=".984" stop-color="#a379ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#380593"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".15" y2="1">
+      <stop stop-color="#f0e0ff"/><stop offset=".23" stop-color="#c8a2ff"/>
+      <stop offset=".74" stop-color="#6a30ce"/><stop offset="1" stop-color="#471b92"/>
+    </linearGradient>
+    <linearGradient id="socket" x2="0" y2="1">
+      <stop stop-color="#36107f"/><stop offset=".58" stop-color="#180c48"/><stop offset="1" stop-color="#a378ff"/>
+    </linearGradient>
+    <linearGradient id="slot" x2="0" y2="1">
+      <stop stop-color="#090625"/><stop offset=".56" stop-color="#110828"/>
+      <stop offset=".64" stop-color="#3c2185"/><stop offset="1" stop-color="#1d0d48"/>
+    </linearGradient>
+    <rect id="paper" x="139" y="10" width="322" height="89" rx="32"/>
+    <rect id="front" x="48" y="92" width="504" height="142" rx="36"/>
+    <g id="support">
+      <path d="M91 88V60a17 17 0 0 1 17-17h17v51z" fill="url(#top)" stroke="#a588f9"/>
+      <rect x="108" y="37" width="20" height="52" rx="9" fill="url(#chassis)"/>
+      <rect x="110" y="38" width="13" height="47" rx="6" fill="url(#top)"/>
+    </g>
+  </defs>
+  <!-- Spool and axle -->
+  <rect x="97" y="47" width="406" height="43" rx="16" fill="url(#axle)"/>
+  <path d="M110 53h380" stroke="#f7dcff" stroke-opacity=".4" stroke-width="2"/>
+  <use href="#support"/><use href="#support" transform="translate(600) scale(-1 1)"/>
+  <use href="#paper" fill="url(#roll)" stroke="#fcdf95" stroke-width="2"/>
+  <use href="#paper" fill="url(#edge)"/>
+  <use href="#paper" fill="url(#ribs)"/>
+  <path d="M157 15Q164 11 181 11H413" stroke="#fffad4" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Back, paper feed and moulded case -->
+  <rect x="64" y="200" width="64" height="51" rx="16" fill="url(#axle)"/>
+  <rect x="472" y="200" width="64" height="51" rx="16" fill="url(#axle)"/>
+  <rect x="48" y="106" width="504" height="138" rx="36" fill="url(#chassis)"/>
+  <path d="m49 126 24-45Q82 65 102 65h396q20 0 29 16l24 45z" fill="url(#top)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="m105 66-8 8q-4 6 9 6h388q13 0 9-6l-8-8z" fill="#3a1291" stroke="#b188ff" stroke-width="2"/>
+  <path d="M111 66h378l5 8H106Z" fill="#1a0a49"/>
+  <path d="M138 64h324l1 9H137Z" fill="url(#roll)"/>
+  <path d="M138 65h324v8H138z" fill="url(#ribs)"/>
+  <path d="M107 85h386" stroke="#7d4bd7" stroke-width="2"/>
+  <path d="M107 87h386" stroke="#d7baff" stroke-opacity=".6"/>
+  <use href="#front" fill="url(#body)"/>
+  <use href="#front" fill="url(#reflection)" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M55 130q0-30 32-30h147" stroke="#faf5ff" stroke-opacity=".35" stroke-linecap="round" stroke-width="3"/>
+  <path d="M515 100q29 2 29 32" stroke="#f6e8ff" stroke-opacity=".23" stroke-width="3"/>
+  <rect x="75" y="186" width="450" height="35" rx="17.5" fill="url(#socket)"/>
+  <rect x="79" y="189" width="442" height="29" rx="14.5" fill="url(#slot)"/>
+  <path d="M93 192h414" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M89 223h422" stroke="#b299ff" stroke-opacity=".5"/>
+</svg>

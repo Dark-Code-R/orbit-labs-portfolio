@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "./brand";
 
 export function PageEffects() {
+  const bar = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<"loading" | "opening" | "done">("loading");
 
   useEffect(() => {
@@ -46,13 +47,17 @@ export function PageEffects() {
     }
     const progress = () => {
       const length = document.documentElement.scrollHeight - window.innerHeight;
-      document.documentElement.style.setProperty("--reading-progress", String(length > 0 ? window.scrollY / length : 0));
+      const ratio = length > 0 ? Math.max(0, Math.min(1, window.scrollY / length)) : 0;
+      if (bar.current) bar.current.style.transform = `scaleX(${ratio})`;
       frame = 0;
     };
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(progress); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    progress();
+    // Let the browser drive the bar without a scroll handler where supported.
+    if (!CSS.supports("animation-timeline: scroll(root block)")) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      progress();
+    }
     return () => {
       timers.forEach(window.clearTimeout);
       window.cancelAnimationFrame(frame);
@@ -67,7 +72,7 @@ export function PageEffects() {
 
   return (
     <>
-      <div className="reading-progress" aria-hidden="true" />
+      <div className="reading-progress" ref={bar} aria-hidden="true" />
       {phase !== "done" && (
         <div className={"page-loader" + (phase === "opening" ? " is-opening" : "")} aria-hidden="true">
           <div className="curtain curtain-left" /><div className="curtain curtain-right" />

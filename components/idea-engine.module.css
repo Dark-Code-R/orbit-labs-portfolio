@@ -16,7 +16,7 @@
   letter-spacing: -.055em;
   text-wrap: balance;
 }
-.layout h2 em { font-size: 1.1em; color: var(--orange); letter-spacing: -.025em; }
+.layout h2 em { font-size: 1.1em; color: var(--gold); letter-spacing: -.025em; }
 .tabs { margin-top: 28px; }
 .tabs button {
   display: flex;
@@ -60,9 +60,9 @@
   transform: translateY(-70%);
   width: 53%;
   aspect-ratio: 1;
-  border: 1px solid var(--orange);
+  border: 1px solid #ab86ff;
   border-radius: 50%;
-  box-shadow: 0 0 0 22px #f06b461c, 0 0 0 44px #f06b4615;
+  box-shadow: 0 0 0 22px #9367ff29, 0 0 0 44px #9367ff17;
   opacity: .42;
 }
 .stage h3 {
@@ -89,7 +89,7 @@
   border-radius: 14px;
 }
 .example > p { font-size: 15px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
-.demoLabel { display: block; margin-bottom: 4px; font: 11px/1.45 var(--mono); color: var(--orange-dark); letter-spacing: .06em; text-transform: uppercase; }
+.demoLabel { display: block; margin-bottom: 4px; font: 11px/1.45 var(--mono); color: var(--violet); letter-spacing: .06em; text-transform: uppercase; }
 .choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -108,8 +108,8 @@
   border-radius: 8px;
 }
 .choices button:hover { border-color: var(--ink); }
-.choices button:focus-visible { outline-color: var(--orange-dark); }
-.choices button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+.choices button:focus-visible { outline-color: var(--violet); }
+.choices button[aria-pressed="true"] { color: var(--paper); background: var(--violet); }
 .result {
   display: flex;
   gap: 12px;
@@ -125,13 +125,13 @@
   place-items: center;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--orange-dark);
+  color: var(--violet);
 }
 .result > div { flex: 1; }
 .result strong { font-size: 16px; line-height: 1.35; font-weight: 700; letter-spacing: -.025em; }
 .result p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .meter { height: 5px; margin-top: 12px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.meter span { display: block; background: var(--orange-dark); height: 100%; }
+.meter span { display: block; background: var(--violet); height: 100%; }
 .quote, .other {
   display: inline-flex;
   align-items: center;

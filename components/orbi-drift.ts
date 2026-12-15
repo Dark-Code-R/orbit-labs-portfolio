@@ -16,7 +16,7 @@ export class OrbiDrift {
   held = true;
   destination: Point | null = null;
 
-  constructor(private origin: Point, private sampleTime: number) {
+  constructor(private origin: Point, private sampleTime: number, private mobile: boolean) {
     this.point = { ...origin };
     this.hand = { ...origin };
   }
@@ -32,8 +32,9 @@ export class OrbiDrift {
     this.hand = { x, y };
     this.sampleTime = time;
     // Stay within a fingertip of the grab point even on a fast swipe.
-    this.point.x = reduced ? x : clamp(this.point.x, x - 12, x + 12);
-    this.point.y = reduced ? y : clamp(this.point.y, y - 12, y + 12);
+    const slack = reduced ? 0 : this.mobile ? 6 : 12;
+    this.point.x = clamp(this.point.x, x - slack, x + slack);
+    this.point.y = clamp(this.point.y, y - slack, y + slack);
     this.constrain(bounds);
   }
 
@@ -68,7 +69,7 @@ export class OrbiDrift {
     const p = this.point;
     let lean: number;
     if (this.held) {
-      const follow = 1 - Math.exp(-38 * dt);
+      const follow = 1 - Math.exp(-(this.mobile ? 56 : 38) * dt);
       lean = clamp((this.hand.x - p.x) * 2, -26, 26);
       p.x += (this.hand.x - p.x) * follow;
       p.y += (this.hand.y - p.y) * follow;
@@ -93,6 +94,10 @@ export class OrbiDrift {
     this.constrain(bounds);
     this.spin += ((lean - this.angle) * 90 - this.spin * 12) * dt;
     this.angle += this.spin * dt;
+  }
+
+  get settled() {
+    const p = this.point;
     return this.destination && this.speed < 2 && Math.abs(this.angle) < .3
       && Math.hypot(this.destination.x - p.x, this.destination.y - p.y) < 1;
   }

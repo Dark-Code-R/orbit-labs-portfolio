@@ -28,6 +28,7 @@ export function Orbi() {
     const bubble = message.current!;
     const bubbleCopy = messageText.current!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobile = window.matchMedia("(max-width: 760px), (pointer: coarse)");
     let position = 0.12;
     let facing = 1;
     let frame = 0;
@@ -40,6 +41,7 @@ export function Orbi() {
     let nextIntroduction = 0;
 
     function hideMessage() {
+      if (bubble.hidden) return;
       window.clearTimeout(bubbleTimer);
       window.cancelAnimationFrame(bubbleFrame);
       bubble.hidden = true;
@@ -47,28 +49,21 @@ export function Orbi() {
       button.setAttribute("aria-expanded", "false");
     }
 
-    function followPet() {
-      if (bubble.hidden || document.hidden || drag) {
-        bubbleFrame = 0;
-        return;
-      }
+    function positionMessage() {
+      if (bubble.hidden || drag) return;
       const petRect = button.getBoundingClientRect();
-      const headerBottom = document.querySelector(".marquee")?.getBoundingClientRect().bottom ?? 64;
-      const minTop = headerBottom + 12;
+      const strip = document.querySelector(".marquee")?.getBoundingClientRect();
+      const minTop = strip && strip.top <= petRect.top ? strip.bottom + 12 : 76;
       const halfWidth = bubble.offsetWidth / 2;
       const centerX = clamp(petRect.left + petRect.width / 2, halfWidth + 12, window.innerWidth - halfWidth - 12);
-      const above = petRect.top - bubble.offsetHeight - 14;
-      const below = petRect.bottom + 14;
-      if (above >= minTop || below + bubble.offsetHeight > window.innerHeight - 12) {
-        bubble.dataset.placement = "above";
-        bubble.style.left = centerX + "px";
-        bubble.style.top = petRect.top + "px";
-      } else {
-        bubble.dataset.placement = "below";
-        bubble.style.left = centerX + "px";
-        bubble.style.top = petRect.bottom + "px";
-      }
-      bubbleFrame = requestAnimationFrame(followPet);
+      // Leave room for the idle bob without measuring the page every frame.
+      const gap = flight.away ? 16 : 0;
+      const above = petRect.top - gap - bubble.offsetHeight - 14;
+      const below = petRect.bottom + gap + 14;
+      const useTop = above >= minTop || below + bubble.offsetHeight > window.innerHeight - 12;
+      bubble.dataset.placement = useTop ? "above" : "below";
+      bubble.style.left = centerX + "px";
+      bubble.style.top = (useTop ? petRect.top - gap : petRect.bottom + gap) + "px";
     }
 
     function showMessage(index: number, duration = 6200) {
@@ -76,14 +71,14 @@ export function Orbi() {
       bubble.hidden = false;
       button.setAttribute("aria-expanded", "true");
       window.cancelAnimationFrame(bubbleFrame);
-      bubbleFrame = requestAnimationFrame(followPet);
+      bubbleFrame = requestAnimationFrame(positionMessage);
       window.clearTimeout(bubbleTimer);
       bubbleTimer = window.setTimeout(hideMessage, duration);
     }
 
     function place(fraction: number) {
       position = clamp(fraction, 0, 1);
-      button.style.setProperty("--position", position * 100 + "%");
+      flight.placeHome();
     }
 
     function stop() {
@@ -101,7 +96,7 @@ export function Orbi() {
       button.style.setProperty("--facing", String(facing));
       if (motion.matches) return place(target);
       button.dataset.mode = "walk";
-      const duration = Math.abs(distance) / button.offsetWidth * 1120;
+      const duration = Math.abs(distance) / button.offsetWidth * (mobile.matches ? 760 : 1120);
       const started = performance.now();
       function step(now: number) {
         const elapsed = clamp((now - started) / duration, 0, 1);
@@ -129,7 +124,7 @@ export function Orbi() {
         greeted = true;
         if (button.matches(":hover, :focus") || drag) return;
         walkTo(Math.min(0.9, position + 2.3 * button.offsetWidth / rail.clientWidth));
-      }, 1800);
+      }, mobile.matches ? 1350 : 1800);
     }, { threshold: 0.75 });
     observer.observe(rail);
 
@@ -169,8 +164,10 @@ export function Orbi() {
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!moved && Math.hypot(dx, dy) < 5) return;
-      moved = true;
-      button.dataset.mode = "held";
+      if (!moved) {
+        moved = true;
+        button.dataset.mode = "held";
+      }
       flight.carry(dx, dy, event.timeStamp);
     }
 
@@ -197,6 +194,7 @@ export function Orbi() {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       if (drag) return;
+      hideMessage();
       if (flight.away) flight.moveTo(event.key === "ArrowLeft" ? "left" : "right");
       else walkTo(clamp(position + (event.key === "ArrowLeft" ? -0.25 : 0.25), 0, 1));
     }
@@ -236,7 +234,7 @@ export function Orbi() {
   return (
     <div className={styles.perch}>
       <div className={styles.rail} ref={perch}>
-        <button type="button" className={styles.pet} ref={pet}
+        <button type="button" className={styles.pet} ref={pet} data-mode="idle"
           aria-label="Ver el mensaje de Orbi, la mascota de Orbit Labs"
           aria-describedby="orbi-help" aria-expanded="false" aria-controls="orbi-message" title="Tócame para presentarme o arrástrame para volar.">
           <OrbiIllustration />

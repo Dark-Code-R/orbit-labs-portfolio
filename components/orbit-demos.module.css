@@ -1,0 +1,91 @@
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  align-content: center;
+  gap: clamp(10px, 2.8cqw, 17px);
+  padding: clamp(14px, 4cqw, 26px);
+  border-radius: 18px;
+  font-size: clamp(13px, 2.7cqw, 16px);
+  line-height: 1.4;
+  box-shadow: 0 12px 28px #0b061e49;
+}
+.card strong { letter-spacing: -.02em; font-size: 1.05em; }
+.card p { margin: 3px 0 0; color: var(--muted); }
+.card button:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.card button { min-height: 44px; min-width: 44px; font-weight: 650; }
+.card button:disabled { cursor: default; }
+.card .action, .product, .row, .stepper, .choices, .answer, .steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.card .action {
+  background: var(--violet);
+  color: white;
+  border-radius: 10px;
+  justify-content: center;
+  padding: 6px;
+}
+.card .action:hover { background: #4c22bf; }
+.card .action[aria-pressed="true"] { background: var(--mint); color: var(--ink); }
+.product { gap: 13px; }
+.product svg, .answer svg { color: var(--violet); }
+.bag {
+  width: clamp(44px, 11cqw, 68px);
+  aspect-ratio: 1;
+  background: #e7dfff url("/estudio/objetos-orbita.svg") 0 center / 600% auto no-repeat;
+  border-radius: 12px;
+}
+.row { justify-content: space-between; }
+.stepper {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 750;
+}
+.stepper span { min-width: 18px; text-align: center; }
+.stepper button { display: grid; place-items: center; color: var(--violet); }
+.stepper button:disabled { opacity: .4; }
+.choices { flex-wrap: wrap; gap: 6px; }
+.choices button {
+  flex: auto;
+  padding-inline: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: .95em;
+}
+.choices button:hover, .stepper button:hover { background: var(--accent-soft); }
+.choices button[aria-pressed="true"] { background: var(--ink); color: white; }
+.answer {
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px 12px 12px 2px;
+  background: var(--accent-soft);
+}
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.steps li { color: var(--muted); }
+.steps li span { width: 20px; border: 1px solid var(--line); font-size: 12px; text-align: center; border-radius: 50%; }
+.steps li[data-done="true"] { color: #006753; font-weight: 650; }
+@container (max-width: 420px) {
+  .answer { padding-block: 9px; }
+}
+.meter { height: 9px; margin: 10px 0; border-radius: 6px; background: var(--accent-soft); }
+.meter span { display: block; height: 100%; border-radius: inherit; background: var(--violet); }
+.gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gifts button {
+  display: grid;
+  place-items: center;
+  height: clamp(62px, 15cqw, 94px);
+  border-radius: 12px;
+  color: white;
+  background: linear-gradient(140deg, #a273ff, var(--violet));
+}
+.gifts button:nth-child(2) { background: linear-gradient(140deg, #ffac43, #ed5a20); }
+.gifts button[aria-pressed="true"] { background: var(--mint); color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .meter span, .gifts button { transition: width .28s var(--ease), transform .2s var(--ease); }
+  .gifts button:hover { transform: translateY(-3px) rotate(-4deg); }
+  .gifts button[aria-pressed="true"] svg, .answer span, .steps svg { animation: reveal .34s var(--ease) both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}

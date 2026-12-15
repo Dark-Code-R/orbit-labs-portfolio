@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <path id="glint" d="M0-12Q1-1 9 0 1 1 0 12-1 1-9 0-1-1 0-12Z" fill="#ffefdb"/>
+    <pattern id="stars" width="203" height="179" patternUnits="userSpaceOnUse" patternTransform="rotate(11)">
+      <path d="M39 155h.1M159 137h.1M145 60h.1M5 82h.1M117 21h.1M39 14h.1M80 116h.1" stroke="#ede3ff" stroke-linecap="round" stroke-width="2.5"/>
+      <path d="M15 40h.1M130 116h.1M176 31h.1M34 99h.1M191 172h.1M82 5h.1M79 74h.1M98 84h.1M191 114h.1M54 35h.1M119 42h.1M75 144h.1M8 163h.1M165 82h.1M59 127h.1M116 156h.1" stroke="#d6c6fc" stroke-linecap="round" stroke-width="1.5"/>
+      <path d="M21 57h.1M133 109h.1M97 97h.1M116 52h.1M99 56h.1M193 165h.1M160 18h.1M176 101h.1M66 31h.1M47 156h.1M22 16h.1M78 132h.1M113 113h.1M32 60h.1M43 166h.1M59 57h.1M140 52h.1M167 163h.1M198 54h.1" stroke="#fff" stroke-linecap="round" stroke-width=".9"/>
+    </pattern>
+    <linearGradient id="trail" x2=".9" y2=".2">
+      <stop stop-color="#ffd9fa"/><stop offset="1" stop-color="#ddccff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#stars)" opacity=".63"/>
+  <g stroke="#cbafff" opacity=".26">
+    <ellipse cx="300" cy="300" rx="325" ry="112" transform="rotate(-28 300 300)"/>
+    <ellipse cx="300" cy="300" rx="340" ry="125" transform="rotate(-28 300 300)" stroke-dasharray="1 6"/>
+    <ellipse cx="300" cy="300" rx="290" ry="114" transform="rotate(32 300 300)" opacity=".5"/>
+  </g>
+  <path d="m37 210 72-49m349 415 91-67M399 95 484 37" stroke="url(#trail)" stroke-width="1.6"/>
+  <use href="#glint" transform="translate(68 127) scale(.74)"/>
+  <use href="#glint" transform="translate(336 174) scale(.5)"/>
+  <use href="#glint" transform="translate(533 183) scale(.94)"/>
+  <use href="#glint" transform="translate(307 471) scale(.68)"/>
+  <use href="#glint" transform="translate(43 391) scale(.58)"/>
+  <use href="#glint" transform="translate(80 493) scale(.91)"/>
+  <use href="#glint" transform="translate(526 462) scale(.7)"/>
+  <use href="#glint" transform="translate(170 246) scale(.63)"/>
+  <use href="#glint" transform="translate(434 362) scale(.57)"/>
+</svg>

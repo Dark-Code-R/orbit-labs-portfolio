@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/contact-form";
 import { PageEffects } from "@/components/page-effects";
 import { ProjectShowcase } from "@/components/project-showcase";
 import { ServiceMarquee } from "@/components/service-marquee";
-import { IdeaPress } from "@/components/idea-press";
+import { OrbitUniverse } from "@/components/orbit-universe";
 import { Orbi } from "@/components/orbi";
 
 const process = [
@@ -36,7 +36,7 @@ export default function Home() {
               <p className="hero-bottom"><MessageCircle size={15} aria-hidden="true" /><span>Primera consulta gratis<span className="hero-note">, sin compromiso</span></span></p>
             </div>
             <Orbi />
-            <IdeaPress />
+            <OrbitUniverse />
           </div>
         </section>
 

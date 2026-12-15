@@ -35,7 +35,7 @@
   letter-spacing: -.05em;
   margin-top: 16px;
 }
-.copy h1 em { display: block; color: var(--orange); font-size: 1.08em; letter-spacing: -.035em; }
+.copy h1 em { display: block; color: var(--gold); font-size: 1.08em; letter-spacing: -.035em; }
 .lede { max-width: 44ch; margin-top: 16px; font-size: 16px; line-height: 1.65; color: var(--dark-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 24px; }
 .download {

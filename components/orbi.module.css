@@ -14,7 +14,7 @@
 .pet {
   position: absolute;
   top: 0;
-  left: var(--position, 12%);
+  left: 0;
   width: var(--size);
   height: 100%;
   display: block;
@@ -43,7 +43,7 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 12px 38px #142a2826, 0 2px 6px #142a2812;
+  box-shadow: 0 12px 38px #14132e26, 0 2px 6px #14132e12;
   pointer-events: auto;
   transform: translate(-50%, calc(-100% - 14px));
 }
@@ -61,7 +61,7 @@
   gap: 8px;
   min-height: 40px;
   margin-top: 7px;
-  color: var(--orange-dark);
+  color: var(--violet);
   font-size: 13px;
   font-weight: 700;
 }
@@ -80,13 +80,12 @@
   border-radius: 50%;
 }
 .messageClose:hover { background: var(--accent-soft); color: var(--ink); }
-.message :is(a, button):focus-visible { outline: 2px solid var(--orange-dark); outline-offset: 2px; }
+.message :is(a, button):focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .pet[data-flight] {
   position: fixed;
-  left: 0;
   height: calc(var(--size) * 124 / 128);
   transform-origin: top left;
-  filter: drop-shadow(0 1px 1px #142a2830) drop-shadow(0 0 1px #fffdf4a0);
+  filter: drop-shadow(0 1px 1px #14132e30) drop-shadow(0 0 1px #fffdf4a0);
 }
 .pet[data-flight="moving"]:not([data-mode="held"]) { pointer-events: none; }
 .pet[data-flight] .art { filter: drop-shadow(0 0 1px #fff9e8cc); }
@@ -97,7 +96,7 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  transform: rotate(var(--bank, 0deg)) scaleX(var(--facing, 1));
+  transform: scaleX(var(--facing, 1));
 }
 .cat { transform-origin: 65px 122px; }
 .tail { transform-origin: 50px 106px; }
@@ -128,6 +127,10 @@
 @media (max-width: 410px) {
   .perch { left: 172px; }
 }
+@media (max-width: 760px), (pointer: coarse) {
+  .pet[data-flight], .pet[data-flight] .art { filter: none; }
+  .pet[data-flight], .pet[data-mode="walk"] { will-change: translate, scale; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .message { animation: message-in .2s cubic-bezier(.22,1,.36,1) both; }
@@ -149,7 +152,7 @@
     inset: auto 24% -2% 24%;
     height: 7%;
     border-radius: 50%;
-    background: #142a2836;
+    background: #14132e36;
     filter: blur(1.5px);
     animation: shadow 3.6s ease-in-out infinite;
   }
@@ -172,6 +175,16 @@
   }
   @media (max-width: 1150px) {
     .pet:not([data-flight])[data-mode="idle"] .art { --lift: -11%; }
+  }
+  @media (max-width: 760px), (pointer: coarse) {
+    .pet:not([data-flight])[data-mode="idle"] .art,
+    .pet:not([data-flight])[data-mode="idle"]::before { animation-duration: 2.45s; }
+    .pet:not([data-flight])[data-mode="idle"]::before { filter: none; }
+    .pet[data-flight] { animation-duration: 2.55s; }
+    .pet[data-flight] .art { animation-duration: 4.2s; }
+    /* During fast motion, let the flight path and rotation animate the suit. */
+    .pet:is([data-flight="moving"], [data-flight="free"])[data-mode="idle"]
+    :is(.cat, .helmet, .leftPaw, .rightPaw, .leftBoot, .rightBoot, .tail) { animation-play-state: paused; }
   }
   .helmet { transition: transform .24s var(--ease); }
   .tail { transition: transform .3s var(--ease); }
