@@ -74,12 +74,13 @@
   .launch small { display: none; }
   .layout { flex-direction: column; }
   .stage, .details { width: min(424px, calc(100vw - 26px)); }
-  .stage video { width: 100%; height: min(68dvh, calc(100dvh - 228px)); min-height: 248px; }
+  .stage video { width: 100%; height: min(58dvh, calc(100dvh - 280px)); min-height: 240px; }
   .details { padding: 12px; }
   .details h3 { font-size: 16px; }
   .chapters { grid-template-columns: 1fr 1fr; margin-block: 8px; }
   .chapters span { display: none; }
   .chapters button { font-size: 13px; padding: 4px 6px; justify-content: center; text-align: center; min-height: 44px; }
+  .chapters button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .layout { flex-direction: row; }

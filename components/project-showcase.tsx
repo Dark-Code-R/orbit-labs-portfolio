@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Maximize2, Pause, Play, X } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Maximize2, Minimize2, Minus, Pause, Play, Plus, X } from "lucide-react";
 import { portfolioProjects, type PortfolioProject } from "@/lib/portfolio-projects";
 import { ProjectReel } from "./project-reel";
 import { QuoteLink } from "./quote-link";
@@ -27,12 +27,22 @@ export function ProjectShowcase() {
   const [reducedMotion, setReducedMotion] = useState(true);
   const [selected, setSelected] = useState<PortfolioProject | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
+  const [expandedImage, setExpandedImage] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
   const track = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const imageStage = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
   const thumbnailStrip = useRef<HTMLDivElement>(null);
   const thumbnails = useRef<(HTMLButtonElement | null)[]>([]);
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const activePointers = useRef(new Map<number, { x: number; y: number }>());
+  const imageGesture = useRef<
+    | { type: "pan"; id: number; x: number; y: number; offsetX: number; offsetY: number }
+    | { type: "pinch"; distance: number; zoom: number; offsetX: number; offsetY: number; midX: number; midY: number }
+    | null
+  >(null);
   const titleId = useId();
   const descriptionId = useId();
   const carouselId = useId();
@@ -148,6 +158,19 @@ export function ProjectShowcase() {
     };
   }, [selected]);
 
+  function resetImageView() {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    activePointers.current.clear();
+    imageGesture.current = null;
+    swipeStart.current = null;
+  }
+
+  function selectImage(index: number) {
+    resetImageView();
+    setImageIndex(index);
+  }
+
   useEffect(() => {
     const strip = thumbnailStrip.current;
     const thumbnail = thumbnails.current[imageIndex];
@@ -164,13 +187,114 @@ export function ProjectShowcase() {
   }
 
   function closeProject() {
-    swipeStart.current = null;
+    resetImageView();
+    setExpandedImage(false);
     dialog.current?.close();
     setSelected(null);
   }
 
   function changeImage(direction: number) {
-    if (selected) setImageIndex((current) => (current + direction + selected.images.length) % selected.images.length);
+    if (selected) selectImage((imageIndex + direction + selected.images.length) % selected.images.length);
+  }
+
+  function toggleExpandedImage() {
+    resetImageView();
+    setExpandedImage(value => !value);
+  }
+
+  function setImageView(nextZoom: number, x: number, y: number) {
+    const level = Math.max(1, Math.min(4, nextZoom));
+    if (level <= 1.001 || !activeImage || !imageStage.current) {
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+      return;
+    }
+    const rect = imageStage.current.getBoundingClientRect();
+    const ratio = activeImage.image.width / activeImage.image.height;
+    const fitWidth = Math.min(rect.width, rect.height * ratio);
+    const fitHeight = Math.min(rect.height, rect.width / ratio);
+    const maxX = Math.max(0, (fitWidth * level - rect.width) / 2);
+    const maxY = Math.max(0, (fitHeight * level - rect.height) / 2);
+    setZoom(level);
+    setPan({ x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)) });
+  }
+
+  function zoomAt(nextZoom: number, clientX?: number, clientY?: number) {
+    const rect = imageStage.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = (clientX ?? rect.left + rect.width / 2) - rect.left - rect.width / 2;
+    const y = (clientY ?? rect.top + rect.height / 2) - rect.top - rect.height / 2;
+    const ratio = nextZoom / zoom;
+    setImageView(nextZoom, x - (x - pan.x) * ratio, y - (y - pan.y) * ratio);
+  }
+
+  function onImagePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!expandedImage || (event.target as HTMLElement).closest("button")) {
+      if (!expandedImage && event.pointerType === "touch") swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      return;
+    }
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (event.pointerType === "touch" && activePointers.current.size === 1 && zoom <= 1.001) {
+      swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+    if (activePointers.current.size >= 2) {
+      swipeStart.current = null;
+      const [a, b] = [...activePointers.current.values()];
+      imageGesture.current = {
+        type: "pinch", distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), zoom,
+        offsetX: pan.x, offsetY: pan.y, midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2,
+      };
+    } else if (zoom > 1.001) {
+      imageGesture.current = { type: "pan", id: event.pointerId, x: event.clientX, y: event.clientY, offsetX: pan.x, offsetY: pan.y };
+    }
+  }
+
+  function onImagePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!expandedImage || !activePointers.current.has(event.pointerId)) return;
+    activePointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const points = [...activePointers.current.values()];
+    const gesture = imageGesture.current;
+    if (points.length >= 2 && gesture?.type === "pinch") {
+      const [a, b] = points;
+      const distance = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+      const nextZoom = Math.max(1, Math.min(4, gesture.zoom * distance / gesture.distance));
+      const midX = (a.x + b.x) / 2;
+      const midY = (a.y + b.y) / 2;
+      const rect = imageStage.current?.getBoundingClientRect();
+      if (!rect) return;
+      const scale = nextZoom / gesture.zoom;
+      const startX = gesture.midX - rect.left - rect.width / 2;
+      const startY = gesture.midY - rect.top - rect.height / 2;
+      const currentX = midX - rect.left - rect.width / 2;
+      const currentY = midY - rect.top - rect.height / 2;
+      setImageView(nextZoom, currentX - (startX - gesture.offsetX) * scale, currentY - (startY - gesture.offsetY) * scale);
+    } else if (gesture?.type === "pan" && gesture.id === event.pointerId) {
+      setImageView(zoom, gesture.offsetX + event.clientX - gesture.x, gesture.offsetY + event.clientY - gesture.y);
+    }
+  }
+
+  function onImagePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    if (event.type === "pointerup" && start?.id === event.pointerId && zoom <= 1.001) {
+      const x = event.clientX - start.x;
+      const y = event.clientY - start.y;
+      if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.25) changeImage(x < 0 ? 1 : -1);
+    }
+    if (start?.id === event.pointerId) swipeStart.current = null;
+    activePointers.current.delete(event.pointerId);
+    const remaining = [...activePointers.current.entries()][0];
+    const gesture = imageGesture.current;
+    if (remaining && gesture?.type === "pinch") {
+      imageGesture.current = { type: "pan", id: remaining[0], x: remaining[1].x, y: remaining[1].y, offsetX: pan.x, offsetY: pan.y };
+    } else if (!remaining) imageGesture.current = null;
+  }
+
+  function onImageWheel(event: ReactWheelEvent<HTMLDivElement>) {
+    if (!expandedImage) return;
+    event.preventDefault();
+    zoomAt(zoom + (event.deltaY < 0 ? 0.2 : -0.2), event.clientX, event.clientY);
   }
 
   return (
@@ -262,6 +386,7 @@ export function ProjectShowcase() {
               aria-haspopup="dialog"
               onClick={(event) => {
                 returnFocus.current = event.currentTarget;
+                resetImageView();
                 setImageIndex(0);
                 setSelected(project);
               }}
@@ -300,11 +425,18 @@ export function ProjectShowcase() {
 
       <dialog
         ref={dialog}
-        className={styles.dialog}
+        className={`${styles.dialog} ${expandedImage ? styles.expandedDialog : ""}`}
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onClose={() => setSelected(null)}
-        onCancel={(event) => { event.preventDefault(); closeProject(); }}
+        onCancel={(event) => {
+          event.preventDefault();
+          if (expandedImage) {
+            resetImageView();
+            setExpandedImage(false);
+          }
+          else closeProject();
+        }}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
           const bounds = event.currentTarget.getBoundingClientRect();
@@ -330,35 +462,54 @@ export function ProjectShowcase() {
               <p className={styles.dialogDescription} id={descriptionId}>{selected.description}</p>
               <div className={styles.previewOptions} role="group" aria-label={`Vistas rápidas de ${selected.name}`}>
                 {selected.images.map((item, index) => item.previewLabel && (
-                  <button key={item.previewLabel} type="button" aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}>
+                  <button key={item.previewLabel} type="button" aria-pressed={imageIndex === index} onClick={() => selectImage(index)}>
                     {item.previewLabel}
                   </button>
                 ))}
               </div>
               <div
-                className={styles.imageStage}
+                ref={imageStage}
+                className={`${styles.imageStage} ${zoom > 1.001 ? styles.zoomedStage : ""}`}
                 style={{ aspectRatio: `${activeImage.image.width} / ${activeImage.image.height}` }}
-                onPointerDown={(event) => {
-                  if (event.isPrimary && event.pointerType === "touch") {
-                    swipeStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-                  }
-                }}
-                onPointerCancel={() => { swipeStart.current = null; }}
-                onPointerUp={(event) => {
-                  const start = swipeStart.current;
-                  if (start?.id !== event.pointerId) return;
-                  swipeStart.current = null;
-                  const x = event.clientX - start.x;
-                  const y = event.clientY - start.y;
-                  if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.25) changeImage(x < 0 ? 1 : -1);
-                }}
+                onPointerDown={onImagePointerDown}
+                onPointerMove={onImagePointerMove}
+                onPointerUp={onImagePointerUp}
+                onPointerCancel={onImagePointerUp}
+                onWheel={onImageWheel}
               >
-                <Image key={activeImage.image.src} src={activeImage.image} alt={activeImage.alt} fill placeholder="blur" sizes="(max-width: 760px) 90vw, (max-width: 1128px) 92vw, 1030px" quality={85} className={styles.galleryImage} draggable={false} />
+                <Image
+                  key={activeImage.image.src}
+                  src={activeImage.image}
+                  alt={activeImage.alt}
+                  fill
+                  placeholder="blur"
+                  sizes={expandedImage ? "1600px" : "(max-width: 760px) 90vw, (max-width: 1128px) 92vw, 1030px"}
+                  quality={85}
+                  className={`${styles.galleryImage} ${zoom > 1.001 ? styles.zoomedImage : ""}`}
+                  style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
+                  draggable={false}
+                />
+                {expandedImage && (
+                  <div className={styles.zoomControls} role="group" aria-label="Controles de zoom">
+                    <button type="button" onClick={() => zoomAt(zoom - 0.5)} disabled={zoom <= 1.001} aria-label="Alejar imagen"><Minus size={18} /></button>
+                    <button type="button" className={styles.zoomReadout} onClick={() => setImageView(1, 0, 0)} aria-label="Restablecer zoom">{Math.round(zoom * 100)}%</button>
+                    <button type="button" onClick={() => zoomAt(zoom + 0.5)} disabled={zoom >= 3.999} aria-label="Acercar imagen"><Plus size={18} /></button>
+                  </div>
+                )}
               </div>
               <div className={styles.imageNavigation}>
                 <p aria-live="polite" aria-atomic="true"><span>{imageIndex + 1} de {selected.images.length}</span>{activeImage.label}</p>
                 <div>
-                  <a className={styles.fullSize} href={activeImage.image.src} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar captura: ${activeImage.label}`}><Maximize2 size={16} /><span>Ampliar</span></a>
+                  <button
+                    type="button"
+                    className={styles.fullSize}
+                    aria-label={expandedImage ? "Volver a la galería" : `Ver captura ampliada: ${activeImage.label}`}
+                    aria-expanded={expandedImage}
+                    onClick={toggleExpandedImage}
+                  >
+                    {expandedImage ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                    <span>{expandedImage ? "Volver" : "Ampliar"}</span>
+                  </button>
                   <button type="button" onClick={() => changeImage(-1)} aria-label="Captura anterior"><ArrowLeft size={18} /></button>
                   <button type="button" onClick={() => changeImage(1)} aria-label="Captura siguiente"><ArrowRight size={18} /></button>
                 </div>
@@ -369,7 +520,7 @@ export function ProjectShowcase() {
                     type="button"
                     key={item.image.src}
                     ref={(element) => { thumbnails.current[index] = element; }}
-                    onClick={() => setImageIndex(index)}
+                    onClick={() => selectImage(index)}
                     aria-label={`Mostrar captura: ${item.label}`}
                     aria-pressed={imageIndex === index}
                     className={imageIndex === index ? styles.activeThumbnail : undefined}

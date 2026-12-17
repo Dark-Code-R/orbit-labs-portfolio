@@ -8,9 +8,10 @@ import styles from "./project-reel.module.css";
 
 const chapters = [
   { time: 0, label: "TikTok en voz alta", project: "tiktok-live-reader" },
-  { time: 10, label: "Reservas y QR", project: "marbella-movil" },
-  { time: 17, label: "Caja y cocina", project: "guajojo" },
-  { time: 23, label: "Asistente con IA", project: "ia" },
+  { time: 10, label: "Reservas y pagos QR", project: "marbella-movil" },
+  { time: 16, label: "Pedidos y cocina", project: "guajojo" },
+  { time: 20, label: "Control de cobros", project: "sistema-md" },
+  { time: 24, label: "Asistente con IA", project: "ia" },
 ];
 
 export function ProjectReel() {
@@ -27,7 +28,7 @@ export function ProjectReel() {
     if (!video) return;
     if (!video.src || video.error) {
       setError(false);
-      video.src = "/videos/orbit-labs-directo-40.mp4";
+      video.src = "/videos/orbit-labs-confianza.mp4";
     }
     video.currentTime = chapters[index].time;
     setActive(index);

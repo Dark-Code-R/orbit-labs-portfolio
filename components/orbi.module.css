@@ -123,6 +123,7 @@
     grid-area: 1 / 1 / 2 / 2;
     inset: auto 10px calc(-1 * var(--hero-gap)) 254px;
   }
+  .perch:has(.pet[data-flight]) { z-index: 1; }
 }
 @media (max-width: 410px) {
   .perch { left: 172px; }
